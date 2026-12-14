@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.env
+
+# Explorer data stays out of git by default (personal information).
+# Remove these lines if the dataset is cleared for version control.
+data/*
+!data/README.md
+!data/seed/
+data/seed/*
+!data/seed/.gitkeep
+config/fields.yaml

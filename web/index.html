@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Explorer profiles</title>
+  <link rel="stylesheet" href="/style.css?v=ask">
+</head>
+<body>
+  <header class="topbar">
+    <h1><a href="/" data-route class="home"><svg class="ng-mark" viewBox="0 0 20 28" aria-label="National Geographic" role="img"><rect x="2" y="2" width="16" height="24" fill="none" stroke="#fc0" stroke-width="4"/></svg>Explorer profiles</a></h1>
+    <nav id="front-tabs" class="front-tabs" hidden>
+      <a href="/" data-route data-tab="globe">Globe</a>
+      <a href="/ask" data-route data-tab="ask">Ask</a>
+    </nav>
+    <span id="mode" class="mode"></span>
+  </header>
+
+  <div class="layout">
+    <main id="main"></main>
+
+    <!-- Floats over the globe (top right); results float beneath it. -->
+    <div id="finder" class="finder" hidden>
+      <div class="finder-box">
+        <input id="search" type="search" placeholder="Search explorers…" autocomplete="off" aria-label="Search explorers">
+        <label class="fulltext"><input id="fulltext" type="checkbox"> all text</label>
+      </div>
+      <div class="finder-results" hidden>
+        <div id="count" class="finder-count"></div>
+        <ul id="list" class="list"></ul>
+        <button id="more" class="link" hidden>Load more</button>
+      </div>
+    </div>
+  </div>
+
+  <template id="profile-tpl">
+    <section class="profile">
+      <div class="profile-head">
+        <img class="headshot" alt="">
+        <div>
+          <h2 class="name"></h2>
+          <div class="subtitle"></div>
+          <div class="meta muted"></div>
+          <a class="profile-link" target="_blank" rel="noopener">Directory page ↗</a>
+        </div>
+        <div class="actions">
+          <button class="primary deep-dive">Deep dive</button>
+          <div class="version muted"></div>
+        </div>
+      </div>
+
+      <nav class="tabs">
+        <button data-tab="profile" class="active">Profile</button>
+        <button data-tab="history">History</button>
+        <button data-tab="log">Edit log</button>
+      </nav>
+
+      <div class="tab tab-profile">
+        <div class="fields"></div>
+        <h3>Grants <span class="grant-count muted"></span></h3>
+        <div class="grants"></div>
+      </div>
+      <div class="tab tab-history" hidden></div>
+      <div class="tab tab-log" hidden></div>
+    </section>
+
+    <section class="review" hidden>
+      <div class="review-head">
+        <h3>Deep dive</h3>
+        <span class="status muted"></span>
+        <button class="link toggle-activity" title="Show or hide the live research activity"></button>
+      </div>
+      <div class="usage muted"></div>
+      <details class="activity" open>
+        <summary>Research activity <span class="act-count muted"></span></summary>
+        <ol class="feed"></ol>
+      </details>
+      <h3 class="sug-head">Suggested edits</h3>
+      <div class="suggestions"></div>
+      <div class="summary muted"></div>
+      <div class="commit-bar">
+        <div class="warnings"></div>
+        <input class="reviewer" placeholder="Reviewer name">
+        <span class="tally muted"></span>
+        <button class="primary commit" disabled>Save profile</button>
+      </div>
+    </section>
+  </template>
+
+  <template id="globe-tpl">
+    <section class="globeview">
+      <div class="globe-canvas"></div>
+      <div class="globe-frost" aria-hidden="true"></div>
+      <div class="globe-panel">
+        <div class="eyebrow">Explorers on the map</div>
+        <div class="globe-count"></div>
+        <div class="globe-filters">
+          <details class="gf-group">
+            <summary class="gf-title">Confidence</summary>
+            <label><input type="checkbox" name="conf" value="high" checked>High</label>
+            <label><input type="checkbox" name="conf" value="medium" checked>Medium</label>
+            <label><input type="checkbox" name="conf" value="low" checked>Low</label>
+            <label><input type="checkbox" name="conf" value="none">None</label>
+          </details>
+          <details class="gf-group">
+            <summary class="gf-title">Location</summary>
+            <label><input type="checkbox" name="type" value="base" checked>Home base</label>
+            <label><input type="checkbox" name="type" value="fieldwork" checked>Fieldwork area</label>
+          </details>
+        </div>
+        <details class="gf-group">
+          <summary class="gf-title">Disclaimer</summary>
+          <p class="globe-note">Best-guess points from each profile's text, not verified. Click a point to open the profile.</p>
+        </details>
+      </div>
+      <div class="globe-loading">Loading globe…</div>
+    </section>
+  </template>
+
+  <template id="ask-tpl">
+    <section class="askview">
+      <div class="ask-scroll">
+        <div class="ask-thread">
+          <div class="ask-intro">
+            <div class="eyebrow">Ask the explorer directory</div>
+            <h2>Questions about all <span class="ask-n">5,493</span> National Geographic Explorers</h2>
+            <p class="muted">Claude searches every profile (biographies, disciplines, grants and awards) and links each explorer it finds.</p>
+            <div class="ask-examples"></div>
+          </div>
+          <div class="ask-msgs"></div>
+        </div>
+      </div>
+      <form class="ask-bar">
+        <textarea rows="1" placeholder="Ask about the explorers…" aria-label="Your question"></textarea>
+        <button class="primary ask-send" type="submit">Ask</button>
+        <button class="link ask-new" type="button" hidden>New chat</button>
+      </form>
+    </section>
+  </template>
+
+  <template id="log-tpl">
+    <section class="logview">
+      <div class="log-head">
+        <h2>Edit log</h2>
+        <select class="f-reviewer"></select>
+        <select class="f-decision">
+          <option value="">All decisions</option>
+          <option value="accepted">Accepted</option>
+          <option value="edited">Edited</option>
+          <option value="manual">Manual</option>
+          <option value="rejected">Rejected</option>
+          <option value="reverted">Reverts</option>
+        </select>
+        <label class="f-show-reverted muted" hidden><input type="checkbox"> show <span class="n"></span> reverted</label>
+        <span class="f-explorer"></span>
+        <span class="log-count muted"></span>
+      </div>
+      <div class="log-rows"></div>
+      <button class="link log-more" hidden>Load more</button>
+    </section>
+  </template>
+
+  <script src="/app.js?v=ask"></script>
+</body>
+</html>
